@@ -96,7 +96,8 @@ export const EXERCISES = [
   { id: 'db_lateral_raise', name: 'Dumbbell Lateral Raise', p: 'delts', needs: ['dumbbells'] },
   { id: 'cable_lateral_raise', name: 'Cable Lateral Raise', p: 'delts', needs: ['machines'] },
   { id: 'band_face_pull', name: 'Banded Face Pull', p: 'delts', needs: ['bands'] },
-  { id: 'prone_ytw_delts', name: 'Prone Y-T-W Raise', p: 'delts', needs: [] },
+  { id: 'bb_upright_row', name: 'Barbell Wide-Grip Upright Row', p: 'delts', needs: ['barbell'] },
+  { id: 'prone_t_raise', name: 'Prone T-Raise', p: 'delts', needs: [] },
 
   { id: 'db_curl', name: 'Dumbbell Curl', p: 'biceps', needs: ['dumbbells'] },
   { id: 'bb_curl', name: 'Barbell Curl', p: 'biceps', needs: ['barbell'] },

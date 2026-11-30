@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, PROGRAMS } from '../src/data.js';
-import { recommend, fitSession, buildWeek, chooseTrainingDays, candidatesFor } from '../src/engine.js';
+import { recommend, fitSession, buildWeek, chooseTrainingDays, candidatesFor, missingEquipment } from '../src/engine.js';
 
 const profile = (overrides = {}) => ({
   goal: 'general', secondary: '', level: 'beginner', equipment: [], schedule: [45, 0, 45, 0, 45, 0, 0], ...overrides,
@@ -86,10 +86,16 @@ test('exercises adapt to equipment and do not repeat within a session', () => {
   }
 });
 
-test('swaps override the default exercise', () => {
+test('swaps override the default exercise without creating repeats', () => {
   const program = byId('foundations');
   const s = fitSession(program, program.sessions[0], 60, profile({ equipment: ['dumbbells'] }), { 0: 'bw_tempo_squat' });
   assert.equal(s.exercises[0].exercise.id, 'bw_tempo_squat');
+  const ppl = byId('ppl');
+  const p = profile({ level: 'intermediate', equipment: ['barbell', 'bench', 'dumbbells'] });
+  const push = fitSession(ppl, ppl.sessions[0], 90, p, { 2: 'bb_bench' });
+  const names = push.exercises.map((e) => e.exercise.name);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok(!push.exercises[2].alternatives.some((a) => a.id === 'bb_bench'));
 });
 
 test('a swapped-in exercise brings its own prescription', () => {
@@ -125,13 +131,17 @@ test('buildWeek rotates sessions and honours per-day overrides', () => {
 });
 
 test('every program produces a valid week for a wide range of schedules', () => {
-  const equipment = ['dumbbells', 'kettlebell', 'barbell', 'bench', 'pullup_bar', 'bands', 'cardio_machine', 'machines'];
-  for (const program of PROGRAMS) {
+  const kits = [[], ['barbell'], ['dumbbells'], ['kettlebell'], ['bands'], ['machines'],
+    ['dumbbells', 'kettlebell', 'barbell', 'bench', 'pullup_bar', 'bands', 'cardio_machine', 'machines']];
+  for (const program of PROGRAMS) for (const equipment of kits) {
+    if (missingEquipment(program, equipment).length) continue;
     for (const minutes of [10, 20, 45, 120]) {
       const p = profile({ level: 'advanced', equipment, schedule: [minutes, minutes, 0, minutes, minutes, minutes, minutes] });
       const plan = buildWeek(program, p);
       for (const d of plan.week.filter((x) => x.session)) {
         assert.ok(d.session.exercises.length > 0, `${program.id} ${minutes}`);
+        const names = [...d.session.exercises, ...d.session.dropped].map((e) => e.exercise?.name ?? e);
+        assert.equal(new Set(names).size, names.length, `${program.id} repeats: ${names}`);
         assert.ok(d.session.totalMinutes <= Math.max(d.minutes, 5) + 1, `${program.id} ${minutes}: ${d.session.totalMinutes}`);
       }
     }

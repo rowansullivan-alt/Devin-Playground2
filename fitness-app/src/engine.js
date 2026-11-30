@@ -24,7 +24,7 @@ export function candidatesFor(pattern, equipment, level) {
 
 export function pickExercise(slot, candidates, usedNames = new Set(), swapId) {
   const byId = (id) => candidates.find((c) => c.id === id);
-  if (swapId && byId(swapId)) return byId(swapId);
+  if (swapId && byId(swapId) && !usedNames.has(byId(swapId).name)) return byId(swapId);
   if (slot.ex && byId(slot.ex) && !usedNames.has(byId(slot.ex).name)) return byId(slot.ex);
   const fresh = candidates.filter((c) => !usedNames.has(c.name));
   const pool = fresh.length ? fresh : candidates;
@@ -109,6 +109,10 @@ export function fitSession(program, session, minutes, profile, swaps = {}) {
       minutes: it.minutes,
       trimmed: !it.slot.timed && it.sets < it.slot.sets,
     });
+  }
+  for (const e of exercises) {
+    const takenElsewhere = new Set(exercises.filter((o) => o !== e).map((o) => o.exercise.name));
+    e.alternatives = e.alternatives.filter((a) => !takenElsewhere.has(a.name));
   }
   const total = Math.round(warmup + exercises.reduce((sum, e) => sum + e.minutes, 0));
   return { name: session.name, warmup, exercises, dropped, totalMinutes: total };
