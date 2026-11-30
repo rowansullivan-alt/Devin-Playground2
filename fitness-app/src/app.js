@@ -1,5 +1,5 @@
 import { GOALS, LEVELS, EQUIPMENT, EQUIPMENT_PRESETS, DAYS, MINUTE_OPTIONS, PROGRAMS } from './data.js';
-import { recommend, buildWeek } from './engine.js';
+import { recommend, buildWeek, missingEquipment } from './engine.js';
 
 const STORAGE_KEY = 'fitmatch:v1';
 const DEFAULT_STATE = {
@@ -152,6 +152,13 @@ function renderPlan() {
   const program = PROGRAMS.find((p) => p.id === state.programId);
   if (!program || !state.profile.schedule.some((m) => m > 0)) {
     el.innerHTML = '';
+    return;
+  }
+  const missing = missingEquipment(program, state.profile.equipment);
+  if (missing.length) {
+    el.innerHTML = `
+      <h2 class="section-title">Your week: ${program.name}</h2>
+      <p class="tip">This program needs ${missing.join(', ')}, which isn't in your equipment list. Add it above or choose another program.</p>`;
     return;
   }
   const plan = buildWeek(program, state.profile, { overrides: state.overrides, swaps: state.swaps });
