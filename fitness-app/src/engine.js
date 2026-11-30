@@ -92,6 +92,7 @@ export function fitSession(program, session, minutes, profile, swaps = {}) {
     const candidates = candidatesFor(it.slot.p, equipment, profile.level);
     const exercise = pickExercise(it.slot, candidates, usedNames, swaps[it.index]);
     usedNames.add(exercise.name);
+    const ownRx = it.slot.ex && exercise.id !== it.slot.ex ? exercise.rx : undefined;
     if (it.minutes <= 0) {
       dropped.push(exercise.name);
       continue;
@@ -101,9 +102,9 @@ export function fitSession(program, session, minutes, profile, swaps = {}) {
       exercise,
       alternatives: candidates,
       sets: it.sets,
-      reps: it.slot.reps,
+      reps: (!it.slot.timed && ownRx) || it.slot.reps,
       rest: it.slot.rest,
-      scheme: it.slot.scheme,
+      scheme: (it.slot.timed && ownRx) || it.slot.scheme,
       timed: !!it.slot.timed,
       minutes: it.minutes,
       trimmed: !it.slot.timed && it.sets < it.slot.sets,

@@ -92,6 +92,20 @@ test('swaps override the default exercise', () => {
   assert.equal(s.exercises[0].exercise.id, 'bw_tempo_squat');
 });
 
+test('a swapped-in exercise brings its own prescription', () => {
+  const kb = byId('kettlebell');
+  const p = profile({ equipment: ['kettlebell'] });
+  const swing = fitSession(kb, kb.sessions[0], 45, p).exercises[0];
+  assert.match(swing.scheme, /swings/);
+  const burpee = fitSession(kb, kb.sessions[0], 45, p, { 0: 'burpee' }).exercises[0];
+  assert.equal(burpee.exercise.id, 'burpee');
+  assert.doesNotMatch(burpee.scheme, /swing/i);
+  const ppl = byId('ppl');
+  const core = fitSession(ppl, ppl.sessions[1], 90, profile({ level: 'intermediate', equipment: ['dumbbells'] })).exercises.at(-1);
+  assert.equal(core.exercise.id, 'dead_bug');
+  assert.equal(core.reps, '10 / side');
+});
+
 test('training days prefer longer windows and avoid back-to-back days', () => {
   assert.deepEqual(chooseTrainingDays([60, 60, 60, 60, 60, 60, 60], 3, 60), [0, 2, 4]);
   assert.deepEqual(chooseTrainingDays([20, 60, 20, 60, 20, 60, 20], 3, 60), [1, 3, 5]);

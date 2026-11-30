@@ -35,7 +35,8 @@ export const MINUTE_OPTIONS = [0, 10, 15, 20, 30, 45, 60, 75, 90, 120];
 
 // Within a pattern, exercises are listed in order of preference; the first one the
 // user has equipment (and experience) for is chosen. Every pattern ends with a
-// no-equipment, beginner-friendly fallback.
+// no-equipment, beginner-friendly fallback. `rx` is the exercise's own prescription,
+// used when it replaces a slot's preferred exercise (`ex`).
 export const EXERCISES = [
   { id: 'bb_back_squat', name: 'Barbell Back Squat', p: 'squat', needs: ['barbell'] },
   { id: 'leg_press', name: 'Leg Press', p: 'squat', needs: ['machines'] },
@@ -111,40 +112,40 @@ export const EXERCISES = [
   { id: 'chair_dip', name: 'Chair Dip', p: 'triceps', needs: [] },
   { id: 'diamond_push_up', name: 'Diamond Push-Up', p: 'triceps', needs: [] },
 
-  { id: 'hanging_knee_raise', name: 'Hanging Knee Raise', p: 'core', needs: ['pullup_bar'] },
-  { id: 'cable_pallof', name: 'Cable Pallof Press', p: 'core', needs: ['machines'] },
-  { id: 'band_pallof', name: 'Banded Pallof Press', p: 'core', needs: ['bands'] },
-  { id: 'dead_bug', name: 'Dead Bug', p: 'core', needs: [] },
-  { id: 'plank', name: 'Plank', p: 'core', needs: [] },
-  { id: 'side_plank', name: 'Side Plank', p: 'core', needs: [] },
+  { id: 'hanging_knee_raise', name: 'Hanging Knee Raise', p: 'core', needs: ['pullup_bar'], rx: '10–12' },
+  { id: 'cable_pallof', name: 'Cable Pallof Press', p: 'core', needs: ['machines'], rx: '10 / side' },
+  { id: 'band_pallof', name: 'Banded Pallof Press', p: 'core', needs: ['bands'], rx: '10 / side' },
+  { id: 'dead_bug', name: 'Dead Bug', p: 'core', needs: [], rx: '10 / side' },
+  { id: 'plank', name: 'Plank', p: 'core', needs: [], rx: '30–45 s' },
+  { id: 'side_plank', name: 'Side Plank', p: 'core', needs: [], rx: '20–30 s / side' },
 
   { id: 'db_farmer', name: "Dumbbell Farmer's Carry", p: 'carry', needs: ['dumbbells'] },
   { id: 'kb_farmer', name: "Kettlebell Farmer's Carry", p: 'carry', needs: ['kettlebell'] },
   { id: 'bear_crawl', name: 'Bear Crawl', p: 'carry', needs: [] },
 
-  { id: 'kb_swing', name: 'Kettlebell Swing', p: 'conditioning', needs: ['kettlebell'] },
-  { id: 'db_thruster', name: 'Dumbbell Thruster', p: 'conditioning', needs: ['dumbbells'] },
-  { id: 'machine_sprint', name: 'Bike/Rower Sprints', p: 'conditioning', needs: ['cardio_machine'] },
-  { id: 'burpee', name: 'Burpees', p: 'conditioning', needs: [] },
-  { id: 'mountain_climber', name: 'Mountain Climbers', p: 'conditioning', needs: [] },
-  { id: 'jump_squat', name: 'Squat Jumps', p: 'conditioning', needs: [] },
+  { id: 'kb_swing', name: 'Kettlebell Swing', p: 'conditioning', needs: ['kettlebell'], rx: '30 s on / 30 s off' },
+  { id: 'db_thruster', name: 'Dumbbell Thruster', p: 'conditioning', needs: ['dumbbells'], rx: '30 s on / 30 s off' },
+  { id: 'machine_sprint', name: 'Bike/Rower Sprints', p: 'conditioning', needs: ['cardio_machine'], rx: '20 s sprint / 40 s easy' },
+  { id: 'burpee', name: 'Burpees', p: 'conditioning', needs: [], rx: '30 s on / 30 s off' },
+  { id: 'mountain_climber', name: 'Mountain Climbers', p: 'conditioning', needs: [], rx: '40 s on / 20 s off' },
+  { id: 'jump_squat', name: 'Squat Jumps', p: 'conditioning', needs: [], rx: '30 s on / 30 s off' },
 
   { id: 'machine_steady', name: 'Steady Bike/Rower/Treadmill', p: 'cardio_steady', needs: ['cardio_machine'] },
   { id: 'run_walk', name: 'Easy Run or Brisk Walk', p: 'cardio_steady', needs: [] },
 
-  { id: 'machine_intervals', name: 'Bike/Rower Intervals', p: 'cardio_intervals', needs: ['cardio_machine'] },
-  { id: 'run_intervals', name: 'Run/Walk Intervals', p: 'cardio_intervals', needs: [] },
+  { id: 'machine_intervals', name: 'Bike/Rower Intervals', p: 'cardio_intervals', needs: ['cardio_machine'], rx: '30 s hard / 60 s easy' },
+  { id: 'run_intervals', name: 'Run/Walk Intervals', p: 'cardio_intervals', needs: [], rx: 'Jog 1–3 min / walk 1–2 min' },
 
-  { id: 'worlds_greatest', name: "World's Greatest Stretch", p: 'mobility', needs: [] },
-  { id: 'hip_90_90', name: '90/90 Hip Switches', p: 'mobility', needs: [] },
-  { id: 'cat_cow', name: 'Cat-Cow', p: 'mobility', needs: [] },
-  { id: 'thoracic_rotation', name: 'Open-Book Thoracic Rotation', p: 'mobility', needs: [] },
-  { id: 'couch_stretch', name: 'Couch Stretch', p: 'mobility', needs: [] },
-  { id: 'deep_squat_hold', name: 'Deep Squat Hold', p: 'mobility', needs: [] },
-  { id: 'band_dislocate', name: 'Band Shoulder Pass-Through', p: 'mobility', needs: ['bands'] },
-  { id: 'wall_slide', name: 'Wall Slides', p: 'mobility', needs: [] },
-  { id: 'hamstring_floss', name: 'Supine Hamstring Floss', p: 'mobility', needs: [] },
-  { id: 'childs_pose', name: "Child's Pose Breathing", p: 'mobility', needs: [] },
+  { id: 'worlds_greatest', name: "World's Greatest Stretch", p: 'mobility', needs: [], rx: '5 reps / side, slow' },
+  { id: 'hip_90_90', name: '90/90 Hip Switches', p: 'mobility', needs: [], rx: '8 switches, controlled' },
+  { id: 'cat_cow', name: 'Cat-Cow', p: 'mobility', needs: [], rx: '10 slow reps' },
+  { id: 'thoracic_rotation', name: 'Open-Book Thoracic Rotation', p: 'mobility', needs: [], rx: '8 reps / side' },
+  { id: 'couch_stretch', name: 'Couch Stretch', p: 'mobility', needs: [], rx: '60 s / side' },
+  { id: 'deep_squat_hold', name: 'Deep Squat Hold', p: 'mobility', needs: [], rx: 'Accumulate 2–3 min' },
+  { id: 'band_dislocate', name: 'Band Shoulder Pass-Through', p: 'mobility', needs: ['bands'], rx: '10–15 reps' },
+  { id: 'wall_slide', name: 'Wall Slides', p: 'mobility', needs: [], rx: '10–12 reps' },
+  { id: 'hamstring_floss', name: 'Supine Hamstring Floss', p: 'mobility', needs: [], rx: '10 reps / side' },
+  { id: 'childs_pose', name: "Child's Pose Breathing", p: 'mobility', needs: [], rx: '10 deep breaths' },
 ];
 
 // Strength slot: fixed sets × reps with rest (seconds). Timed slot: a [min, max]
