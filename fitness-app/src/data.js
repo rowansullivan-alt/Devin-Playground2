@@ -385,7 +385,7 @@ export const PROGRAMS = [
       ] },
       { name: 'Long Aerobic', slots: [T('cardio_steady', 30, 60, 'Zone 2 — steady and conversational')] },
       { name: 'Mixed Conditioning', slots: [
-        T('conditioning', 10, 20, '40 s on / 20 s off, rotating exercises'), S('lunge', 3, '10 / leg', 60, 2),
+        T('conditioning', 10, 20, '40 s on / 20 s off'), S('lunge', 3, '10 / leg', 60, 2),
         S('core', 3, '30–45 s', 45, 3, { ex: 'side_plank' }),
       ] },
     ],
