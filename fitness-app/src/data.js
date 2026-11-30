@@ -374,7 +374,7 @@ export const PROGRAMS = [
         S('core', 3, '10 / side', 45, 3, { ex: 'dead_bug' }),
       ] },
       { name: 'Intervals', slots: [
-        T('cardio_intervals', 20, 35, '4 × 4 min hard / 3 min easy'),
+        T('cardio_intervals', 20, 35, 'Repeat 3 min hard / 2 min easy'),
         T('mobility', 5, 10, 'Flow through hips & T-spine', 3, { ex: 'worlds_greatest' }),
       ] },
       { name: 'Strength B', slots: [
@@ -383,7 +383,7 @@ export const PROGRAMS = [
       ] },
       { name: 'Long Aerobic', slots: [T('cardio_steady', 30, 60, 'Zone 2 — steady and conversational')] },
       { name: 'Mixed Conditioning', slots: [
-        T('conditioning', 10, 20, '5 rounds: 40 s on / 20 s off'), S('lunge', 3, '10 / leg', 60, 2),
+        T('conditioning', 10, 20, '40 s on / 20 s off, rotating exercises'), S('lunge', 3, '10 / leg', 60, 2),
         S('core', 3, '30–45 s', 45, 3, { ex: 'side_plank' }),
       ] },
     ],
