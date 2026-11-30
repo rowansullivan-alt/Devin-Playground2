@@ -54,6 +54,18 @@ test('sessions fit inside the available time and drop optional work first', () =
   assert.ok(!short.exercises.some((e) => e.exercise.p === 'triceps'));
 });
 
+test('essential work survives very short windows', () => {
+  const c25k = byId('c25k');
+  const run = fitSession(c25k, c25k.sessions[0], 15, profile());
+  assert.equal(run.exercises[0].exercise.id, 'run_intervals');
+  assert.ok(!run.exercises.some((e) => e.exercise.p === 'mobility'));
+  assert.ok(run.totalMinutes <= 15);
+  const fiveByFive = byId('barbell_5x5');
+  const lift = fitSession(fiveByFive, fiveByFive.sessions[0], 10, profile({ equipment: ['barbell', 'bench'] }));
+  assert.equal(lift.exercises[0].exercise.id, 'bb_back_squat');
+  assert.ok(lift.totalMinutes <= 10);
+});
+
 test('timed blocks stretch to use spare time', () => {
   const program = byId('c25k');
   const s20 = fitSession(program, program.sessions[1], 20, profile());

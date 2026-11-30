@@ -47,14 +47,17 @@ export function fitSession(program, session, minutes, profile, swaps = {}) {
 
   for (const it of byPriority) {
     const { slot } = it;
+    const essential = slot.pri === 1;
     if (slot.timed) {
-      if (slot.minutes[0] <= remaining + EPS) {
-        it.minutes = slot.minutes[0];
-        remaining -= it.minutes;
+      // Essential blocks shrink to whatever time is left rather than being dropped.
+      const take = slot.minutes[0] <= remaining + EPS ? slot.minutes[0] : essential ? Math.floor(remaining + EPS) : 0;
+      if (take > 0) {
+        it.minutes = take;
+        remaining -= take;
       }
       continue;
     }
-    for (let sets = slot.sets; sets >= Math.min(2, slot.sets); sets--) {
+    for (let sets = slot.sets; sets >= Math.min(essential ? 1 : 2, slot.sets); sets--) {
       const m = setMinutes(sets, slot.rest);
       if (m <= remaining + EPS) {
         it.sets = sets;
