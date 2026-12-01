@@ -12,12 +12,19 @@
       <div class="wrap">
         <h1>Fit<span>Match</span></h1>
         <p>Tell us your goal, your gear and your week. We'll match you with a program and fit every workout to the time you actually have.</p>
+        <nav class="tabs" aria-label="Sections">
+          <a href="#finder" data-view="finder">Program finder</a>
+          <a href="#library" data-view="library">Exercise library</a>
+        </nav>
       </div>
     </header>
     <main class="wrap">
-      <section id="profile" class="panel" aria-label="Your profile"></section>
-      <section id="results" aria-live="polite"></section>
-      <section id="plan"></section>
+      <div id="finder-view">
+        <section id="profile" class="panel" aria-label="Your profile"></section>
+        <section id="results" aria-live="polite"></section>
+        <section id="plan"></section>
+      </div>
+      <section id="library-view" hidden aria-label="Exercise library"></section>
     </main>
     <footer class="wrap site-footer">
       Your answers are saved in this browser only. Consult a professional before starting a new exercise program.
