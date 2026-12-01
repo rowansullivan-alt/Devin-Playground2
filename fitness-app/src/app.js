@@ -38,7 +38,9 @@ function load() {
 }
 
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch { /* storage blocked or full: keep working without saving */ }
 }
 
 const $ = (sel) => document.querySelector(sel);
