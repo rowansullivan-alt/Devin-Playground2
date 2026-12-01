@@ -377,10 +377,12 @@ document.addEventListener('click', (ev) => {
   } else if (action === 'lib-category') {
     state.library.category = t.dataset.category;
     renderLibrary();
+    $(`[data-action="lib-category"][data-category="${t.dataset.category}"]`).focus();
     save();
   } else if (action === 'lib-clear') {
     state.library = structuredClone(DEFAULT_STATE.library);
     renderLibrary();
+    $('#lib-query').focus();
     save();
   }
 });
