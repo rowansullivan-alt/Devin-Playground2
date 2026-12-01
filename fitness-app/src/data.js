@@ -33,6 +33,17 @@ export const EQUIPMENT_PRESETS = [
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const MINUTE_OPTIONS = [0, 10, 15, 20, 30, 45, 60, 75, 90, 120];
 
+// Exercise library sections, each listing its movement patterns in display order.
+export const CATEGORIES = [
+  { id: 'legs', label: 'Legs', patterns: { squat: 'Squat', lunge: 'Lunge & split squat', deadlift: 'Deadlift & hip thrust', hinge: 'Hip hinge' } },
+  { id: 'push', label: 'Push', patterns: { push_h: 'Chest press', push_v: 'Overhead press', triceps: 'Triceps' } },
+  { id: 'pull', label: 'Pull', patterns: { pull_v: 'Vertical pull', pull_h: 'Row', biceps: 'Biceps' } },
+  { id: 'shoulders', label: 'Shoulders', patterns: { delts: 'Raises & rear delts' } },
+  { id: 'core', label: 'Core', patterns: { core: 'Core stability', carry: 'Carries & crawls' } },
+  { id: 'conditioning', label: 'Conditioning', patterns: { conditioning: 'HIIT', cardio_intervals: 'Cardio intervals', cardio_steady: 'Steady cardio' } },
+  { id: 'mobility', label: 'Mobility', patterns: { mobility: 'Stretches & flows' } },
+];
+
 // Within a pattern, exercises are listed in order of preference; the first one the
 // user has equipment (and experience) for is chosen. Every pattern ends with a
 // no-equipment, beginner-friendly fallback. `rx` is the exercise's own prescription,

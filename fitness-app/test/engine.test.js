@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXERCISES, PROGRAMS } from '../src/data.js';
+import { EXERCISES, PROGRAMS, CATEGORIES } from '../src/data.js';
+import { browseLibrary } from '../src/library.js';
 import { recommend, fitSession, buildWeek, chooseTrainingDays, candidatesFor, missingEquipment } from '../src/engine.js';
 
 const profile = (overrides = {}) => ({
@@ -146,4 +147,29 @@ test('every program produces a valid week for a wide range of schedules', () => 
       }
     }
   }
+});
+
+test('the exercise library puts every exercise in exactly one category', () => {
+  const owners = (p) => CATEGORIES.filter((c) => p in c.patterns).length;
+  for (const e of EXERCISES) assert.equal(owners(e.p), 1, `${e.name} (${e.p})`);
+  const { count, categories } = browseLibrary();
+  assert.equal(count, EXERCISES.length);
+  assert.deepEqual(categories.map((c) => c.label), CATEGORIES.map((c) => c.label));
+});
+
+test('library filters by category, search text and equipment', () => {
+  const legs = browseLibrary({ category: 'legs' });
+  assert.deepEqual(legs.categories.map((c) => c.id), ['legs']);
+  assert.ok(legs.categories[0].groups.flatMap((g) => g.exercises).every((e) => ['squat', 'lunge', 'deadlift', 'hinge'].includes(e.p)));
+
+  const db = browseLibrary({ query: 'dumbbell press' });
+  assert.ok(db.count > 0);
+  for (const c of db.categories) for (const g of c.groups) for (const e of g.exercises) assert.match(e.name, /Dumbbell.*Press/i);
+
+  const bodyweight = browseLibrary({ equipment: [] });
+  assert.ok(bodyweight.count > 0 && bodyweight.count < EXERCISES.length);
+  for (const c of bodyweight.categories) for (const g of c.groups) for (const e of g.exercises) assert.deepEqual(e.needs, []);
+
+  assert.equal(browseLibrary({ query: 'pull', category: 'pull' }).categories.length, 1);
+  assert.equal(browseLibrary({ query: 'zzz' }).count, 0);
 });

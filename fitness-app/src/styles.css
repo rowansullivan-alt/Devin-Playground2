@@ -26,6 +26,10 @@ select, button, input { font: inherit; }
 .site-header h1 span { color: var(--brand); }
 .site-header p { max-width: 620px; opacity: 0.85; margin: 8px 0 0; }
 main { margin-top: -44px; }
+.tabs { display: flex; gap: 6px; margin-top: 18px; }
+.tabs a { color: #fff; text-decoration: none; font-weight: 600; padding: 7px 14px; border-radius: 999px; opacity: 0.8; }
+.tabs a:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+.tabs a[aria-current='page'] { background: var(--brand); opacity: 1; }
 .site-footer { color: var(--muted); font-size: 0.85rem; padding: 32px 20px 48px; }
 
 .panel { background: var(--panel); border-radius: var(--radius); box-shadow: 0 6px 24px rgba(24, 32, 47, 0.08); padding: 8px 28px; }
@@ -118,7 +122,28 @@ main { margin-top: -44px; }
 .muted { color: var(--muted); }
 .small { font-size: 0.8rem; }
 
+.library-controls { padding: 22px 28px; }
+.lib-title { font-size: 1.4rem; }
+.lib-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 16px 0 14px; }
+.lib-filters input[type='search'] { flex: 1 1 280px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+.check input { accent-color: var(--brand); width: 16px; height: 16px; }
+.lib-cats .chip { font-weight: 600; }
+.lib-cats .chip.selected::before { content: none; }
+.count { font-size: 0.75rem; opacity: 0.65; margin-left: 2px; }
+.lib-count { margin: 18px 0 0; }
+.lib-cat .section-title { margin-top: 28px; }
+.lib-group { font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 0 10px; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.lib-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+.lib-card h4 { margin: 0; font-size: 1rem; }
+.lib-card h4 a { text-decoration: none; }
+.lib-card h4 a:hover { text-decoration: underline; color: var(--brand); }
+.lib-card .rx { margin: 0; }
+.facts .lvl { background: #fff4e0; color: var(--warn); }
+
 @media (max-width: 720px) {
+  .library-controls { padding: 18px 16px; }
   .panel { padding: 4px 16px; }
   .week-input { grid-template-columns: repeat(4, 1fr); }
 }

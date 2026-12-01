@@ -1,5 +1,6 @@
-import { GOALS, LEVELS, EQUIPMENT, EQUIPMENT_PRESETS, DAYS, MINUTE_OPTIONS, PROGRAMS } from './data.js';
+import { GOALS, LEVELS, EQUIPMENT, EQUIPMENT_PRESETS, DAYS, MINUTE_OPTIONS, PROGRAMS, CATEGORIES } from './data.js';
 import { recommend, buildWeek, missingEquipment } from './engine.js';
+import { browseLibrary, categoryCounts } from './library.js';
 
 const STORAGE_KEY = 'fitmatch:v1';
 const DEFAULT_STATE = {
@@ -8,6 +9,7 @@ const DEFAULT_STATE = {
   overrides: {},
   swaps: {},
   showAll: false,
+  library: { query: '', category: 'all', mine: false },
 };
 
 const TIPS = {
@@ -24,7 +26,13 @@ let state = load();
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.profile) return { ...DEFAULT_STATE, ...saved, profile: { ...DEFAULT_STATE.profile, ...saved.profile } };
+    if (saved?.profile) {
+      return {
+        ...DEFAULT_STATE, ...saved,
+        profile: { ...DEFAULT_STATE.profile, ...saved.profile },
+        library: { ...DEFAULT_STATE.library, ...saved.library },
+      };
+    }
   } catch { /* ignore corrupt storage */ }
   return structuredClone(DEFAULT_STATE);
 }
@@ -222,6 +230,80 @@ function exerciseRow(dayIdx, e) {
     </li>`;
 }
 
+const equipmentLabel = Object.fromEntries(EQUIPMENT.map((e) => [e.id, e.label]));
+const currentView = () => (location.hash === '#library' ? 'library' : 'finder');
+
+function renderView() {
+  const view = currentView();
+  $('#finder-view').hidden = view !== 'finder';
+  $('#library-view').hidden = view !== 'library';
+  document.querySelectorAll('.tabs a').forEach((a) => {
+    if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  if (view === 'library') renderLibrary();
+}
+
+function renderLibrary() {
+  const lib = state.library;
+  const counts = categoryCounts();
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const tab = (id, label, n) => `
+    <button type="button" class="chip ${lib.category === id ? 'selected' : ''}" data-action="lib-category" data-category="${id}"
+      aria-pressed="${lib.category === id}">${label} <span class="count">${n}</span></button>`;
+  $('#library-view').innerHTML = `
+    <div class="panel library-controls">
+      <h2 class="lib-title">Exercise library</h2>
+      <p class="hint">Every exercise FitMatch can put in your plan, grouped by body area. Tap a name to see how it's done.</p>
+      <div class="lib-filters">
+        <input type="search" id="lib-query" name="lib-query" placeholder="Search exercises, e.g. squat or dumbbell" value="${lib.query.replace(/"/g, '&quot;')}" aria-label="Search exercises" />
+        <label class="check"><input type="checkbox" id="lib-mine" name="lib-mine" ${lib.mine ? 'checked' : ''} /> Only exercises I have the equipment for</label>
+      </div>
+      <div class="chips lib-cats" role="group" aria-label="Category">
+        ${tab('all', 'All', total)}
+        ${CATEGORIES.map((c) => tab(c.id, c.label, counts[c.id])).join('')}
+      </div>
+    </div>
+    <div id="library-list" aria-live="polite"></div>`;
+  renderLibraryList();
+}
+
+function renderLibraryList() {
+  const lib = state.library;
+  const { categories, count } = browseLibrary({
+    query: lib.query,
+    category: lib.category,
+    equipment: lib.mine ? state.profile.equipment : null,
+  });
+  const gear = lib.mine
+    ? ` with ${state.profile.equipment.length ? state.profile.equipment.map((id) => equipmentLabel[id]).join(', ') : 'no equipment'}`
+    : '';
+  $('#library-list').innerHTML = !count
+    ? `<p class="tip">No exercises match${gear}. <button type="button" class="link" data-action="lib-clear">Clear filters</button></p>`
+    : `<p class="muted lib-count">${count} exercise${count === 1 ? '' : 's'}${gear}</p>
+      ${categories.map((c) => `
+        <section class="lib-cat">
+          <h2 class="section-title">${c.label}</h2>
+          ${c.groups.map((g) => `
+            <h3 class="lib-group">${g.label}</h3>
+            <div class="lib-grid">${g.exercises.map(libraryCard).join('')}</div>`).join('')}
+        </section>`).join('')}`;
+}
+
+function libraryCard(ex) {
+  const needs = ex.needs.length ? ex.needs.map((n) => equipmentLabel[n]) : ['Bodyweight'];
+  const level = ex.minLevel ? LEVELS.find((l) => l.id === ex.minLevel).label : '';
+  return `
+    <article class="lib-card">
+      <h4><a href="${howToUrl(ex.name)}" target="_blank" rel="noopener" title="How to do it">${ex.name}</a></h4>
+      ${ex.rx ? `<p class="rx">${ex.rx}</p>` : ''}
+      <ul class="facts">
+        ${needs.map((n) => `<li>${n}</li>`).join('')}
+        ${level ? `<li class="lvl">${level}+</li>` : ''}
+      </ul>
+    </article>`;
+}
+
 function renderAll() {
   renderProfile();
   renderDynamic();
@@ -250,6 +332,11 @@ document.addEventListener('change', (ev) => {
     const day = Number(t.dataset.day);
     state.overrides[day] = Number(t.value);
     renderDynamic();
+    return;
+  } else if (t.name === 'lib-mine') {
+    state.library.mine = t.checked;
+    renderLibraryList();
+    save();
     return;
   } else if (t.dataset.action === 'swap') {
     const day = t.dataset.day;
@@ -285,7 +372,28 @@ document.addEventListener('click', (ev) => {
     renderDynamic();
   } else if (action === 'print') {
     window.print();
+  } else if (action === 'lib-category') {
+    state.library.category = t.dataset.category;
+    renderLibrary();
+    save();
+  } else if (action === 'lib-clear') {
+    state.library = structuredClone(DEFAULT_STATE.library);
+    renderLibrary();
+    save();
   }
 });
 
+document.addEventListener('input', (ev) => {
+  if (ev.target.name !== 'lib-query') return;
+  state.library.query = ev.target.value;
+  renderLibraryList();
+  save();
+});
+
+window.addEventListener('hashchange', () => {
+  renderView();
+  window.scrollTo(0, 0);
+});
+
 renderAll();
+renderView();
